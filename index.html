@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day1 练习评讲 · 听力＋语法滚动</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rsize:30px}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#eef2f7;font-family:"Microsoft YaHei","微软雅黑",Arial,sans-serif}
+button,input{font-family:"Microsoft YaHei","微软雅黑",Arial,sans-serif}
+.deck{height:100vh;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;padding:8px 18px;background:#fff;border-bottom:1px solid #dbe3ec;box-shadow:0 1px 4px rgba(30,50,80,.06)}
+.topbar h1{font-size:16px;margin:0;color:#1f3552;white-space:nowrap}
+.topbar label{font-size:12.5px;color:#334155;white-space:nowrap}
+.topbar input[type=range]{vertical-align:middle;width:110px}
+.vbtn{padding:5px 13px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:16px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.vbtn:hover{background:#eef2ff;border-color:#a5b4fc}
+.vbtn.primary{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
+.vbtn.teal{background:#0d9488;color:#fff;border-color:#0d9488;font-weight:800}
+.vbtn.speaking,.vbtn.speaking:hover{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.vbtn:disabled{opacity:.4;cursor:not-allowed}
+.vbtn .dur{display:inline-block;margin-left:3px;padding:0 5px;border-radius:8px;background:rgba(51,65,85,.09);color:#64748b;font-size:11px;font-weight:700}
+.vbtn.speaking .dur{background:rgba(255,255,255,.3);color:#b91c1c}
+.durtot{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;color:#9a3412;font-size:12.5px;font-weight:700;white-space:nowrap}
+.durtot b{color:#c2410c}
+.replay-btn{padding:5px 14px;border:1px solid #0e7490;background:#ecfeff;color:#0e7490;border-radius:16px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap}
+.replay-btn:hover{background:#cffafe}
+.replay-btn.playing{background:#0891b2;color:#fff;border-color:#0891b2}
+.replay-btn .dur{display:inline-block;margin-left:3px;padding:0 5px;border-radius:8px;background:rgba(14,116,144,.12);color:#0e7490;font-size:11px;font-weight:700}
+.replay-btn.playing .dur{background:rgba(255,255,255,.25);color:#fff}
+.qsel{flex:0 0 auto;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;padding:7px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.qsel .qlbl{font-size:12.5px;color:#334155;margin-right:4px;white-space:nowrap;font-weight:700}
+.qsel-btn{width:28px;height:28px;padding:0;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:7px;cursor:pointer;font-size:13px;font-weight:800;line-height:1}
+.qsel-btn:hover{background:#eef2ff;border-color:#a5b4fc}
+.qsel-btn.speaking,.qsel-btn.speaking:hover{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.qsel-btn.cur{background:#2563eb;color:#fff;border-color:#2563eb}
+.qgroup{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
+.gname{font-size:12px;color:#1f3552;font-weight:800;white-space:nowrap;margin-right:3px}
+.vbtn.primary.active,.vbtn.primary.active:hover{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.slides{flex:1;position:relative;min-height:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:12px 26px 6px;box-sizing:border-box;background:#eef2f7}
+.slide.active{display:flex}
+.shead{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qtag{display:inline-block;padding:3px 13px;background:#2563eb;color:#fff;border-radius:14px;font-size:16px;font-weight:800}
+.qrange{font-size:13px;font-weight:700;color:#1f4e79;background:#e3effb;padding:2px 9px;border-radius:10px}
+.smat{font-size:14px;color:#475569;line-height:1.5;flex:1;min-width:200px}
+.sbody{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 26px;margin-top:10px;box-shadow:0 1px 3px rgba(30,50,80,.05)}
+.sc-script p{margin:10px 0;font-size:var(--rsize);line-height:1.75;font-family:Georgia,"Times New Roman",serif}
+.rline{border-radius:8px;transition:background .15s,box-shadow .15s;padding:4px 8px;margin:4px -8px}
+.rline.reading{background:#fef3c7;box-shadow:inset 4px 0 0 #f59e0b}
+.sp{display:inline-block;min-width:24px;margin-right:9px;padding:0 6px;border-radius:5px;background:#eef2f7;color:#64748b;font-size:.62em;font-weight:800;vertical-align:4px;cursor:pointer;user-select:none}
+.sp:hover{background:#dbeafe;color:#1d4ed8}
+.qhl{padding:1px 4px;border-radius:4px;font-weight:800;color:#0b1220;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
+.eqmark{display:inline-block;margin:2px 0 2px 8px;padding:2px 12px;border-radius:13px;font-size:calc(var(--rsize)*0.72);font-weight:700;color:#1f2937;vertical-align:2px}
+.eqmark::before{content:'＝ ';font-weight:900}
+.qhl.dim,.eqmark.dim{opacity:.45}
+.qhl.focus{outline:3px solid #dc2626;outline-offset:2px;box-shadow:0 0 0 6px rgba(220,38,38,.2),inset 0 -2px 0 rgba(0,0,0,.3)}
+.sumbody{padding:16px 22px}
+.syn-row{display:flex;align-items:center;gap:14px;padding:9px 15px;margin-bottom:7px;border:1px solid #e6ebf2;border-left:6px solid var(--qc);border-radius:10px;background:#fcfdff;transition:transform .15s,box-shadow .15s,background .15s}
+.syn-row.reading{background:#fffbeb;box-shadow:0 0 0 3px #f59e0b,0 6px 18px rgba(245,158,11,.25);transform:scale(1.01)}
+.syn-row.done{opacity:.62}
+.syn-no{flex:0 0 42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:var(--qc);color:#1f2937;font-weight:900;font-size:20px}
+.syn-eq{flex:1;min-width:0;font-size:22px;font-weight:700;line-height:1.45;color:#1b2438;font-family:"Times New Roman",Times,"SimSun","宋体",serif}
+.navfooter{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 18px;background:#fff;border-top:1px solid #dbe3ec}
+.navmid{display:flex;align-items:center;gap:12px;flex:1;justify-content:center}
+.pageno{font-size:14px;font-weight:800;color:#1f3552;white-space:nowrap;min-width:110px;text-align:center}
+.bar{flex:1;max-width:420px;height:8px;background:#e8eef6;border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);border-radius:99px;transition:width .25s}
+/* ---------- 语法填空视图 ---------- */
+.gview{display:none;height:100vh;flex-direction:column;background:#eef2f7}
+.gview.active{display:flex}
+.gtop{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;padding:8px 18px;background:#fff;border-bottom:1px solid #dbe3ec;box-shadow:0 1px 4px rgba(30,50,80,.06)}
+.gtop h1{font-size:16px;margin:0;color:#0f766e;white-space:nowrap}
+.gtabbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.gtab{padding:5px 14px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:14px;cursor:pointer;font-size:13px;font-weight:800}
+.gtab:hover{background:#ccfbf1;border-color:#5eead4}
+.gtab.active{background:#0d9488;color:#fff;border-color:#0d9488}
+.gqnav-btn{width:26px;height:26px;padding:0;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:800;line-height:1}
+.gqnav-btn:hover{background:#ccfbf1;border-color:#5eead4;color:#0f766e}
+.gqnav-btn.cur{background:#0d9488;color:#fff;border-color:#0d9488}
+.gslides{flex:1;position:relative;min-height:0}
+.gslide{position:absolute;inset:0;display:none;flex-direction:column;padding:12px 22px 6px;box-sizing:border-box;background:#eef2f7}
+.gslide.active{display:flex}
+.gshead{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gcount{font-size:13px;font-weight:700;color:#0f766e;background:#ccfbf1;padding:2px 9px;border-radius:10px}
+.gplaygroup{margin-left:auto;padding:5px 13px;border:1px solid #0d9488;background:#0d9488;color:#fff;border-radius:16px;cursor:pointer;font-size:12.5px;font-weight:800}
+.gplaygroup.speaking{background:#b45309;border-color:#b45309}
+.gbody{flex:1;min-height:0;overflow:auto;padding:10px 2px 20px}
+.gcard{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(30,50,80,.05);transition:box-shadow .15s,background .15s}
+.gcard.reading{box-shadow:0 0 0 3px #f59e0b,0 6px 18px rgba(245,158,11,.22);background:#fffbeb}
+.gchead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gno{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#0d9488;color:#fff;font-weight:900;font-size:13px}
+.gsrc{font-size:12px;font-weight:800;color:#475569;background:#f1f5f9;padding:2px 9px;border-radius:10px}
+.gans-tag{font-size:13px;font-weight:800;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:2px 10px;border-radius:10px}
+.gplay,.gsent{padding:4px 11px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:14px;cursor:pointer;font-size:12px;font-weight:800}
+.gplay{border-color:#0d9488;color:#0f766e}
+.gplay:hover{background:#ccfbf1}
+.gsent:hover{background:#eef2ff;border-color:#a5b4fc}
+.gplay.speaking,.gsent.speaking{background:#b45309;border-color:#b45309;color:#fff}
+.gplay .dur,.gsent .dur{color:#94a3b8;font-weight:700;margin-left:2px}
+.gplay.speaking .dur,.gsent.speaking .dur{color:#fff}
+.gsentence{font-size:var(--rsize);line-height:1.6;color:#16213a;margin:0 0 7px;font-weight:700}
+.gans{padding:1px 6px;border-radius:5px;background:#fef08a;color:#991b1b;font-weight:900;box-shadow:inset 0 -2px 0 #f59e0b}
+.gans-ex{background:#dbeafe;color:#1e40af;box-shadow:inset 0 -2px 0 #60a5fa}
+.gblank{font-size:.55em;color:#1e40af;font-weight:800;margin-left:1px}
+.gexplain{font-size:15px;line-height:1.75;color:#334155;margin:0;padding-top:7px;border-top:1px dashed #d8dee5}
+.gen{display:inline-block;padding:1px 6px;margin:0 2px;border-radius:5px;background:#f1f5f9;color:#0f766e;font-weight:700;font-size:.95em}
+.gfooter{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 18px;background:#fff;border-top:1px solid #dbe3ec}
+#autoTip{position:fixed;z-index:99999;left:50%;bottom:72px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:11px 22px;border-radius:24px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 30px rgba(37,99,235,.4)}
+#autoTip:hover{filter:brightness(1.08)}
+
+/* ---------- iPhone / 移动端与国内加速控件适配 ---------- */
+html,body{height:100dvh;-webkit-text-size-adjust:100%}
+.deck,.gview{height:100dvh}
+.sbody,.gbody{-webkit-overflow-scrolling:touch}
+.cdn-wrap{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#0f766e;font-weight:700}
+.cdn-sel{padding:4px 8px;border:1px solid #99f6e4;border-radius:12px;background:#f0fdfa;color:#0f766e;font-size:12px;font-weight:700;cursor:pointer}
+.pdf-link{text-decoration:none;display:inline-flex;align-items:center}
+@media (max-width: 768px) {
+  :root{--rsize:20px}
+  .topbar,.gtop{padding:8px 10px;gap:6px 8px}
+  .topbar h1,.gtop h1{font-size:15px;width:100%}
+  .durtot{font-size:11.5px;white-space:normal;line-height:1.4}
+  .topbar input[type=range],.gtop input[type=range]{width:74px}
+  .vbtn,.replay-btn,.gtab,.cdn-sel{padding:5px 10px;font-size:12px}
+  .qsel,.gtabbar{padding:6px 10px;max-height:108px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .slide,.gslide{padding:8px 10px 4px}
+  .sbody{padding:12px 14px}
+  .sc-script p{font-size:var(--rsize);line-height:1.65}
+  .eqmark{font-size:calc(var(--rsize)*0.76);display:inline-block;margin-left:4px}
+  .syn-eq{font-size:16px}
+  .syn-no{flex:0 0 32px;height:32px;line-height:32px;font-size:15px}
+  .gsentence{font-size:19px}
+  .gexplain{font-size:14.5px}
+  .navfooter,.gfooter{padding:8px 10px;gap:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .pageno{min-width:80px;font-size:13px}
+}
+</style></head><body>
+<div class="deck" id="deck">
+<div class="topbar">
+<h1>🎧 Day1 练习评讲 · 听力按材料翻页</h1>
+<span class="durtot">⏱ 总时长（<span id="durate">1.0x</span>）约 <b id="durall">28分46秒</b> · 听力20题 <b id="durq">11分31秒</b> / 10段 <b id="durs">1分38秒</b> / 总结 <b id="dursum">3分06秒</b></span>
+<label>语速 <input type="range" id="rate" min="0.6" max="1.8" step="0.1" value="1"><b id="rateVal">1.0x</b></label>
+<label>原文 <input type="range" id="rs" min="18" max="56" step="1" value="30"><b id="rsv">30</b></label>
+<button id="playAll" class="vbtn primary">▶ 重播全流程（听力→总结→语法）</button>
+<button id="toSummary" class="vbtn">🔁 同义替换总结</button>
+<button id="toGrammar" class="vbtn teal">📖 语法滚动（17题）</button>
+<button id="stopVoice" class="vbtn">⏹ 停止</button>
+<label class="cdn-wrap">🚀 音频线路 <select id="cdnSel" class="cdn-sel"><option value="auto" selected>国内加速（自动优选）</option><option value="fastly">Fastly 国内加速</option><option value="gcore">GCore 国内加速</option><option value="testingcf">Cloudflare 镜像加速</option><option value="jsdelivr">jsDelivr 标准节点</option><option value="origin">GitHub 原站直连</option></select></label><a class="vbtn pdf-link" href="./Day1练习评讲_手机阅读讲义.pdf" target="_blank">📄 手机讲义PDF</a>
+<audio id="ttsAudio" preload="none" playsinline webkit-playsinline></audio>
+<div id="autoTip">🔊 浏览器拦截了自动发声，点这里继续自动连播</div>
+</div>
+<div class="qsel"><span class="qlbl">选题讲解</span><span class="qgroup"><span class="gname">D01</span><button type="button" class="qsel-btn" data-q="1" title="D01 · 第1题">1</button></span><span class="qgroup"><span class="gname">D02</span><button type="button" class="qsel-btn" data-q="2" title="D02 · 第2题">2</button></span><span class="qgroup"><span class="gname">D03</span><button type="button" class="qsel-btn" data-q="3" title="D03 · 第3题">3</button></span><span class="qgroup"><span class="gname">D04</span><button type="button" class="qsel-btn" data-q="4" title="D04 · 第4题">4</button></span><span class="qgroup"><span class="gname">D05</span><button type="button" class="qsel-btn" data-q="5" title="D05 · 第5题">5</button></span><span class="qgroup"><span class="gname">D06</span><button type="button" class="qsel-btn" data-q="6" title="D06 · 第6题">6</button><button type="button" class="qsel-btn" data-q="7" title="D06 · 第7题">7</button></span><span class="qgroup"><span class="gname">D07</span><button type="button" class="qsel-btn" data-q="8" title="D07 · 第8题">8</button><button type="button" class="qsel-btn" data-q="9" title="D07 · 第9题">9</button></span><span class="qgroup"><span class="gname">D08</span><button type="button" class="qsel-btn" data-q="10" title="D08 · 第10题">10</button><button type="button" class="qsel-btn" data-q="11" title="D08 · 第11题">11</button><button type="button" class="qsel-btn" data-q="12" title="D08 · 第12题">12</button></span><span class="qgroup"><span class="gname">D09</span><button type="button" class="qsel-btn" data-q="13" title="D09 · 第13题">13</button><button type="button" class="qsel-btn" data-q="14" title="D09 · 第14题">14</button><button type="button" class="qsel-btn" data-q="15" title="D09 · 第15题">15</button><button type="button" class="qsel-btn" data-q="16" title="D09 · 第16题">16</button></span><span class="qgroup"><span class="gname">D10</span><button type="button" class="qsel-btn" data-q="17" title="D10 · 第17题">17</button><button type="button" class="qsel-btn" data-q="18" title="D10 · 第18题">18</button><button type="button" class="qsel-btn" data-q="19" title="D10 · 第19题">19</button><button type="button" class="qsel-btn" data-q="20" title="D10 · 第20题">20</button></span></div>
+<div class="slides"><section class="slide active" data-mid="D01" data-first="1"><div class="shead"><span class="qtag">D01</span><span class="smat">女士公寓不许养狗，她养了只叫 Meco 的小猫，很乖，常坐在窗边看外面的鸟。</span><button type="button" class="vbtn speak-s" data-key="s_D01">🔊 讲解本材料 <span class="dur">9″</span></button><button type="button" class="replay-btn" data-mid="D01">🎧 复听原文 <span class="dur">17″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D01_0"><span class="sp" data-mid="D01" title="点此重听这一句">M</span><span class="line">How cute she is.</span></p><p class="rline" data-rkey="r_D01_1"><span class="sp" data-mid="D01" title="点此重听这一句">W</span><span class="line">Yeah, dogs aren’t allowed in my apartment, so I got <span class="qhl" data-q="1" style="background:#FFD6D6">Meco</span>. She is much easier to care for and gives me more space.</span></p><p class="rline" data-rkey="r_D01_2"><span class="sp" data-mid="D01" title="点此重听这一句">M</span><span class="line">That makes sense. <span class="qhl" data-q="1" style="background:#FFD6D6">She looks sweet while sitting there watching the birds outside</span>.</span></p></div></section><section class="slide" data-mid="D02" data-first="2"><div class="shead"><span class="qtag">D02</span><span class="smat">小组讨论项目进度，汉娜发现数据对不上，但离截止日期还有时间。</span><button type="button" class="vbtn speak-s" data-key="s_D02">🔊 讲解本材料 <span class="dur">9″</span></button><button type="button" class="replay-btn" data-mid="D02">🎧 复听原文 <span class="dur">11″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D02_0"><span class="sp" data-mid="D02" title="点此重听这一句">W</span><span class="line">How's the group project going?</span></p><p class="rline" data-rkey="r_D02_1"><span class="sp" data-mid="D02" title="点此重听这一句">M</span><span class="line">I thought we'd nearly finished, but <span class="qhl" data-q="2" style="background:#FFE0C2">Hannah just noticed some figures didn't add up</span><span class="eqmark" data-q="2" style="background:#FFE0C2">figures didn&#x27;t add up = Incorrect numbers（数字对不上）</span>. Luckily there's still time before the due date.</span></p></div></section><section class="slide" data-mid="D03" data-first="3"><div class="shead"><span class="qtag">D03</span><span class="smat">女士分享每晚睡前写一句日记的习惯，只为给自己带来愉悦。</span><button type="button" class="vbtn speak-s" data-key="s_D03">🔊 讲解本材料 <span class="dur">8″</span></button><button type="button" class="replay-btn" data-mid="D03">🎧 复听原文 <span class="dur">15″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D03_0"><span class="sp" data-mid="D03" title="点此重听这一句">M</span><span class="line">What's this journal you've been keeping?</span></p><p class="rline" data-rkey="r_D03_1"><span class="sp" data-mid="D03" title="点此重听这一句">W</span><span class="line">I write down just one sentence before bed each night. It's not about setting goals or recording meaningful experiences. <span class="qhl" data-q="3" style="background:#FFF0B3">I do it only for my own enjoyment</span><span class="eqmark" data-q="3" style="background:#FFF0B3">only for my own enjoyment = To gain personal pleasure（只为个人愉悦）</span>.</span></p></div></section><section class="slide" data-mid="D04" data-first="4"><div class="shead"><span class="qtag">D04</span><span class="smat">女士没刷墙，只是重新摆放家具，让书桌靠窗享受自然光。</span><button type="button" class="vbtn speak-s" data-key="s_D04">🔊 讲解本材料 <span class="dur">9″</span></button><button type="button" class="replay-btn" data-mid="D04">🎧 复听原文 <span class="dur">13″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D04_0"><span class="sp" data-mid="D04" title="点此重听这一句">M</span><span class="line">Have you painted the walls? The room looks different.</span></p><p class="rline" data-rkey="r_D04_1"><span class="sp" data-mid="D04" title="点此重听这一句">W</span><span class="line">No, <span class="qhl" data-q="4" style="background:#E6F4A8">I've just moved things around so my desk will fit beneath the window</span><span class="eqmark" data-q="4" style="background:#E6F4A8">moved things around = rearranged the furniture（重新摆放家具）</span>. There will be some natural light while I'm studying.</span></p></div></section><section class="slide" data-mid="D05" data-first="5"><div class="shead"><span class="qtag">D05</span><span class="smat">女士夸男士弹电吉他，男士说 Martin 肩膀受伤，他要把琴送回学校。</span><button type="button" class="vbtn speak-s" data-key="s_D05">🔊 讲解本材料 <span class="dur">9″</span></button><button type="button" class="replay-btn" data-mid="D05">🎧 复听原文 <span class="dur">12″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D05_0"><span class="sp" data-mid="D05" title="点此重听这一句">W</span><span class="line">I didn’t know you played <span class="qhl" data-q="5" style="background:#C8F0D2">the electric guitar</span>.</span></p><p class="rline" data-rkey="r_D05_1"><span class="sp" data-mid="D05" title="点此重听这一句">M</span><span class="line">Not really. Martin hurt his shoulder, so <span class="qhl" data-q="5" style="background:#C8F0D2">I’m returning it to school for him</span>. I look cool with it though, right?</span></p></div></section><section class="slide" data-mid="D06" data-first="6"><div class="shead"><span class="qtag">D06</span><span class="smat">两人打算骑共享电动车往返电影院，讨论单次票和全天票的价格。</span><button type="button" class="vbtn speak-s" data-key="s_D06">🔊 讲解本材料 <span class="dur">9″</span></button><button type="button" class="replay-btn" data-mid="D06">🎧 复听原文 <span class="dur">38″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D06_0"><span class="sp" data-mid="D06" title="点此重听这一句">M</span><span class="line">Look, <span class="qhl" data-q="6" style="background:#FFD8A8">there's a bike sharing station right across the street under that bridge</span>.</span></p><p class="rline" data-rkey="r_D06_1"><span class="sp" data-mid="D06" title="点此重听这一句">W</span><span class="line">Yes. <span class="qhl" data-q="6" style="background:#FFD8A8">Let's walk up a bit and use the proper crossing</span>.</span></p><p class="rline" data-rkey="r_D06_2"><span class="sp" data-mid="D06" title="点此重听这一句">M</span><span class="line">Okay. Have you rented an electric bike before?</span></p><p class="rline" data-rkey="r_D06_3"><span class="sp" data-mid="D06" title="点此重听这一句">W</span><span class="line">Never. How much does it cost?</span></p><p class="rline" data-rkey="r_D06_4"><span class="sp" data-mid="D06" title="点此重听这一句">M</span><span class="line">That depends. <span class="qhl" data-q="7" style="background:#A8D8FF">A single ride is two point five dollars and a full day pass is ten dollars</span>.</span></p><p class="rline" data-rkey="r_D06_5"><span class="sp" data-mid="D06" title="点此重听这一句">W</span><span class="line">Should we get the full day pass?</span></p><p class="rline" data-rkey="r_D06_6"><span class="sp" data-mid="D06" title="点此重听这一句">M</span><span class="line">No, it's not worth it. <span class="qhl" data-q="7" style="background:#A8D8FF">We're only riding to the cinema and back. That's two rides for each of us</span>.</span></p></div></section><section class="slide" data-mid="D07" data-first="8"><div class="shead"><span class="qtag">D07</span><span class="smat">参观传统招牌画师工作室后，男士感叹画师数十年功力与对细节的讲究。</span><button type="button" class="vbtn speak-s" data-key="s_D07">🔊 讲解本材料 <span class="dur">10″</span></button><button type="button" class="replay-btn" data-mid="D07">🎧 复听原文 <span class="dur">37″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D07_0"><span class="sp" data-mid="D07" title="点此重听这一句">W</span><span class="line">I heard your class went to see a traditional sign painter. How was the whole experience?</span></p><p class="rline" data-rkey="r_D07_1"><span class="sp" data-mid="D07" title="点此重听这一句">M</span><span class="line"><span class="qhl" data-q="8" style="background:#A8E6A8">Honestly, it was nothing like I'd imagined. We had covered many traditional art forms in class, but this was completely different</span>. The master has been painting by hand for over forty years. <span class="qhl" data-q="9" style="background:#F5B3D9">He pays close attention to every small part of his works</span><span class="eqmark" data-q="9" style="background:#F5B3D9">pays close attention to every small part = Fine details（注重每个细节）</span>. You could see the years of practice in each pattern.</span></p><p class="rline" data-rkey="r_D07_2"><span class="sp" data-mid="D07" title="点此重听这一句">W</span><span class="line">That's cool.</span></p><p class="rline" data-rkey="r_D07_3"><span class="sp" data-mid="D07" title="点此重听这一句">M</span><span class="line">And he said he's still going because he's always finding new things to learn.</span></p><p class="rline" data-rkey="r_D07_4"><span class="sp" data-mid="D07" title="点此重听这一句">W</span><span class="line">I really wish I'd gone.</span></p></div></section><section class="slide" data-mid="D08" data-first="10"><div class="shead"><span class="qtag">D08</span><span class="smat">一早收到紧急消息，Fiona 和 James 滞留芝加哥，两人决定顶上做汇报。</span><button type="button" class="vbtn speak-s" data-key="s_D08">🔊 讲解本材料 <span class="dur">10″</span></button><button type="button" class="replay-btn" data-mid="D08">🎧 复听原文 <span class="dur">46″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D08_0"><span class="sp" data-mid="D08" title="点此重听这一句">W</span><span class="line"><span class="qhl" data-q="10" style="background:#FFE9A8">I assume you woke up this morning to the same urgent message as I did</span><span class="eqmark" data-q="10" style="background:#FFE9A8">woke up to the same urgent message = got a sudden message（一早收到紧急消息）</span>.</span></p><p class="rline" data-rkey="r_D08_1"><span class="sp" data-mid="D08" title="点此重听这一句">M</span><span class="line">Exactly what's happening?</span></p><p class="rline" data-rkey="r_D08_2"><span class="sp" data-mid="D08" title="点此重听这一句">W</span><span class="line">Fiona and James called to say that they were stuck in Chicago. <span class="qhl" data-q="11" style="background:#A8E6E0">No flights until tomorrow</span>.</span></p><p class="rline" data-rkey="r_D08_3"><span class="sp" data-mid="D08" title="点此重听这一句">M</span><span class="line">Oh dear. <span class="qhl" data-q="11" style="background:#A8E6E0">I did think of them when I saw the weather report last night</span>. Should we cancel the tax strategy meeting?</span></p><p class="rline" data-rkey="r_D08_4"><span class="sp" data-mid="D08" title="点此重听这一句">W</span><span class="line">Too late for that. People have driven in from offices all over the region. <span class="qhl" data-q="12" style="background:#FFB3A8">We'll have to step in and deliver the talk</span><span class="eqmark" data-q="12" style="background:#FFB3A8">step in and deliver the talk = Give a presentation（顶上做汇报）</span>.</span></p><p class="rline" data-rkey="r_D08_5"><span class="sp" data-mid="D08" title="点此重听这一句">M</span><span class="line">Oh no.</span></p><p class="rline" data-rkey="r_D08_6"><span class="sp" data-mid="D08" title="点此重听这一句">W</span><span class="line">We can do it. Fiona has managed to email me the slides and we are already familiar with the data.</span></p><p class="rline" data-rkey="r_D08_7"><span class="sp" data-mid="D08" title="点此重听这一句">M</span><span class="line">You're right. Let's find an empty meeting room and get our heads around it.</span></p></div></section><section class="slide" data-mid="D09" data-first="13"><div class="shead"><span class="qtag">D09</span><span class="smat">在云南做客，男士坚持买单，并聊起想去摸黑节体验打泥仗，女士介绍黑泥寓意健康与好运。</span><button type="button" class="vbtn speak-s" data-key="s_D09">🔊 讲解本材料 <span class="dur">12″</span></button><button type="button" class="replay-btn" data-mid="D09">🎧 复听原文 <span class="dur">1分07秒</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D09_0"><span class="sp" data-mid="D09" title="点此重听这一句">W</span><span class="line">So what did you think?</span></p><p class="rline" data-rkey="r_D09_1"><span class="sp" data-mid="D09" title="点此重听这一句">M</span><span class="line">Delicious. I can't eat another bite though.</span></p><p class="rline" data-rkey="r_D09_2"><span class="sp" data-mid="D09" title="点此重听这一句">W</span><span class="line">Don't worry. I'll take the leftovers to go.</span></p><p class="rline" data-rkey="r_D09_3"><span class="sp" data-mid="D09" title="点此重听这一句">M</span><span class="line">Perfect. <span class="qhl" data-q="14" style="background:#E6F0A8">And I'm paying tonight, no arguments</span><span class="eqmark" data-q="14" style="background:#E6F0A8">I&#x27;m paying tonight, no arguments = Covering the dinner cost（坚持买单）</span>. <span class="qhl" data-q="13" style="background:#D9B8FF">It's a thank you for letting me stay</span>. I'm glad I could come and visit you in Yunnan. You've saved me thousands in hotel bills.</span></p><p class="rline" data-rkey="r_D09_4"><span class="sp" data-mid="D09" title="点此重听这一句">W</span><span class="line">Well, okay. Thanks. So what are you going to do next?</span></p><p class="rline" data-rkey="r_D09_5"><span class="sp" data-mid="D09" title="点此重听这一句">M</span><span class="line">Hmm. Have you heard of the Monihei Carnival?</span></p><p class="rline" data-rkey="r_D09_6"><span class="sp" data-mid="D09" title="点此重听这一句">W</span><span class="line">The night festival in Cangyuan?</span></p><p class="rline" data-rkey="r_D09_7"><span class="sp" data-mid="D09" title="点此重听这一句">M</span><span class="line">Right. <span class="qhl" data-q="15" style="background:#A8C8F5">It looks so fun in videos. I want to experience the joy of a huge mud fight</span><span class="eqmark" data-q="15" style="background:#A8C8F5">looks so fun / experience the joy = To have fun（图个开心）</span>.</span></p><p class="rline" data-rkey="r_D09_8"><span class="sp" data-mid="D09" title="点此重听这一句">W</span><span class="line">Actually there's a deeper meaning. It's based on the traditions of the Wa people. <span class="qhl" data-q="16" style="background:#F5A8C8">They believe the black mud brings health and good luck</span><span class="eqmark" data-q="16" style="background:#F5A8C8">health and good luck = Good fortune（好运）</span>.</span></p><p class="rline" data-rkey="r_D09_9"><span class="sp" data-mid="D09" title="点此重听这一句">M</span><span class="line">Interesting. There's also traditional music and dancing, right? I'm looking forward to having a good time.</span></p><p class="rline" data-rkey="r_D09_10"><span class="sp" data-mid="D09" title="点此重听这一句">W</span><span class="line">It won't let you down.</span></p></div></section><section class="slide" data-mid="D10" data-first="17"><div class="shead"><span class="qtag">D10</span><span class="smat">介绍一款带微型摄像头的智能笔：记录书写动作、同步手机、便于检索，周末可在城市科技展体验。</span><button type="button" class="vbtn speak-s" data-key="s_D10">🔊 讲解本材料 <span class="dur">13″</span></button><button type="button" class="replay-btn" data-mid="D10">🎧 复听原文 <span class="dur">58″</span></button></div><div class="sbody sc-script"><p class="rline" data-rkey="r_D10_0"><span class="sp" data-mid="D10" title="点此重听这一句">M</span><span class="line">Hello everyone. Many of us prefer writing notes by hand because it helps our memory. However, <span class="qhl" data-q="18" style="background:#C0B8F5">looking through the notebooks to search for specific previous records can be a real headache</span><span class="eqmark" data-q="18" style="background:#C0B8F5">looking through ... search for specific previous records = Past notes are hard to locate（旧笔记难找）</span>, especially if you take lots of notes over time. To solve this, <span class="qhl" data-q="17" style="background:#FFDEA8">a fascinating smart pen has hit the market</span><span class="eqmark" data-q="17" style="background:#FFDEA8">a fascinating smart pen has hit the market = An innovative product（创新产品）</span>. At first sight, it looks and writes just like a normal pen, but here it's the magic. It contains a tiny camera near the tip. As you write on ordinary paper, <span class="qhl" data-q="19" style="background:#A8F0C8">the camera records your exact movements</span><span class="eqmark" data-q="19" style="background:#A8F0C8">the camera records your exact movements = By recording the writing process（记录书写过程）</span>, then it sends a digital copy straight to your phone. This means you can easily search for a keyword in your handwritten notes. It perfectly combines traditional writing with modern technology. If you'd like to try this clever tool yourself, <span class="qhl" data-q="20" style="background:#FFA8C0">you can check it out at the upcoming city technology exhibition this weekend</span><span class="eqmark" data-q="20" style="background:#FFA8C0">check it out at the upcoming city technology exhibition = Attend the exhibition（去展会体验）</span>. I'm sure it will completely change your writing habits.</span></p></div></section><section class="slide" data-mid="SUMMARY" data-first="2"><div class="shead"><span class="qtag" style="background:#7c3aed">🔁 总结</span><span class="qrange" style="background:#ede9fe;color:#5b21b6">13 处同义替换</span><span class="smat">按题号回顾听力中的同义替换语言点，方便课后快速复习。</span><button type="button" class="speak-s" data-key="summary">🔊 语音回顾 <span class="dur">3分06秒</span></button></div><div class="sbody sumbody"><div class="syn-row" data-q="2" style="--qc:#C62828"><span class="syn-no">2</span><span class="syn-eq">figures didn&#x27;t add up = Incorrect numbers（数字对不上）</span></div><div class="syn-row" data-q="3" style="--qc:#AD3800"><span class="syn-no">3</span><span class="syn-eq">only for my own enjoyment = To gain personal pleasure（只为个人愉悦）</span></div><div class="syn-row" data-q="4" style="--qc:#8D4E00"><span class="syn-no">4</span><span class="syn-eq">moved things around = rearranged the furniture（重新摆放家具）</span></div><div class="syn-row" data-q="9" style="--qc:#6D4C00"><span class="syn-no">9</span><span class="syn-eq">pays close attention to every small part = Fine details（注重每个细节）</span></div><div class="syn-row" data-q="10" style="--qc:#2E7D32"><span class="syn-no">10</span><span class="syn-eq">woke up to the same urgent message = got a sudden message（一早收到紧急消息）</span></div><div class="syn-row" data-q="12" style="--qc:#00695C"><span class="syn-no">12</span><span class="syn-eq">step in and deliver the talk = Give a presentation（顶上做汇报）</span></div><div class="syn-row" data-q="14" style="--qc:#1565C0"><span class="syn-no">14</span><span class="syn-eq">i&#x27;m paying tonight, no arguments = Covering the dinner cost（坚持买单）</span></div><div class="syn-row" data-q="15" style="--qc:#283593"><span class="syn-no">15</span><span class="syn-eq">looks so fun / experience the joy = To have fun（图个开心）</span></div><div class="syn-row" data-q="16" style="--qc:#6A1B9A"><span class="syn-no">16</span><span class="syn-eq">health and good luck = Good fortune（好运）</span></div><div class="syn-row" data-q="17" style="--qc:#AD1457"><span class="syn-no">17</span><span class="syn-eq">a fascinating smart pen has hit the market = An innovative product（创新产品）</span></div><div class="syn-row" data-q="18" style="--qc:#B71C1C"><span class="syn-no">18</span><span class="syn-eq">looking through ... search for specific previous records = Past notes are hard to locate（旧笔记难找）</span></div><div class="syn-row" data-q="19" style="--qc:#BF360C"><span class="syn-no">19</span><span class="syn-eq">the camera records your exact movements = By recording the writing process（记录书写过程）</span></div><div class="syn-row" data-q="20" style="--qc:#5D4037"><span class="syn-no">20</span><span class="syn-eq">check it out at the upcoming city technology exhibition = Attend the exhibition（去展会体验）</span></div></div></section></div>
+<div class="navfooter">
+<button id="prevBtn" class="vbtn">← 上一材料</button>
+<div class="navmid"><div class="bar"><span id="barFill"></span></div><span class="pageno" id="pageNo">材料 1 / 10</span></div>
+<button id="nextBtn" class="vbtn primary">下一材料 →</button>
+</div>
+</div>
+<div class="gview" id="gview">
+<div class="gtop">
+<h1>📖 Day1 语法滚动讲解 · 17 题逐题精讲</h1>
+<span class="durtot" style="background:#f0fdfa;border-color:#99f6e4;color:#115e59">⏱ 讲解约 <b>12分29秒</b></span>
+<label>语速 <input type="range" id="gRate" min="0.6" max="1.8" step="0.1" value="1"><b id="gRateVal">1.0x</b></label>
+<button id="gPlayAll" class="vbtn teal">▶ 连续讲 17 题</button>
+<button id="gLeadBtn" class="vbtn teal">🔊 板块引导</button>
+<button id="gStop" class="vbtn">⏹ 停止</button>
+<label>字号 <input type="range" id="gSize" min="18" max="36" step="1" value="24"><b id="gSizeVal">24</b></label>
+<button id="toListening" class="vbtn primary">🎧 返回听力评讲</button>
+</div>
+<div class="gtabbar"><span class="qlbl" style="color:#0f766e">📚 语法点：</span><button type="button" class="gtab" data-gi="0">一、代词（2题）</button><button type="button" class="gtab" data-gi="1">二、非谓语动词（9题）</button><button type="button" class="gtab" data-gi="2">三、从句引导词（定语从句 / 名词性从句）（6题）</button><span class="qlbl" style="margin-left:10px;color:#0f766e">题号：</span><button type="button" class="gqnav-btn" data-gq="1" data-gi="0">1</button><button type="button" class="gqnav-btn" data-gq="2" data-gi="0">2</button><button type="button" class="gqnav-btn" data-gq="3" data-gi="1">3</button><button type="button" class="gqnav-btn" data-gq="4" data-gi="1">4</button><button type="button" class="gqnav-btn" data-gq="5" data-gi="1">5</button><button type="button" class="gqnav-btn" data-gq="6" data-gi="1">6</button><button type="button" class="gqnav-btn" data-gq="7" data-gi="1">7</button><button type="button" class="gqnav-btn" data-gq="8" data-gi="1">8</button><button type="button" class="gqnav-btn" data-gq="9" data-gi="1">9</button><button type="button" class="gqnav-btn" data-gq="10" data-gi="1">10</button><button type="button" class="gqnav-btn" data-gq="11" data-gi="1">11</button><button type="button" class="gqnav-btn" data-gq="12" data-gi="2">12</button><button type="button" class="gqnav-btn" data-gq="13" data-gi="2">13</button><button type="button" class="gqnav-btn" data-gq="14" data-gi="2">14</button><button type="button" class="gqnav-btn" data-gq="15" data-gi="2">15</button><button type="button" class="gqnav-btn" data-gq="16" data-gi="2">16</button><button type="button" class="gqnav-btn" data-gq="17" data-gi="2">17</button></div>
+<div class="gslides" id="gBody"><section class="gslide active" data-gi="0"><div class="gshead"><span class="qtag" style="background:#0d9488">一、代词</span><span class="gcount">第 1—2 题 · 共 2 题</span><button type="button" class="gplaygroup" data-gi="0">▶ 连续讲本组</button></div><div class="gbody"><div class="gcard" data-gq="1"><div class="gchead"><span class="gno">1</span><span class="gsrc">卷27·第64空</span><span class="gans-tag">答案：64 ours</span><button type="button" class="gplay" data-key="g01">🔊 讲解 <span class="dur">35″</span></button><button type="button" class="gsent" data-skey="gs01">🔊 读原句 <span class="dur">9″</span></button></div><p class="gsentence">“I’m just so excited that we have the opportunity to bring Chinese culture together with <b class="gans">ours</b>,” remarked Crimson Cliffs Principal Kim Monkres.</p><p class="gexplain">第1题考代词。介词 <span class="gen">with</span> 后要接名词性成分，括号给 <span class="gen">we</span>，而这里与 <span class="gen">Chinese culture</span> 并列的是「我们的文化」，所以用名词性物主代词 <span class="gen">ours</span>（= our culture）。若填 <span class="gen">us</span>，意思就变成「把我们带到一起」，与校长谈文化交流的语境不符。答案 <span class="gen">ours</span>。</p></div><div class="gcard" data-gq="2"><div class="gchead"><span class="gno">2</span><span class="gsrc">12.27周日限时·第61空</span><span class="gans-tag">答案：61 their；62 which</span><button type="button" class="gplay" data-key="g02">🔊 讲解 <span class="dur">1分18秒</span></button><button type="button" class="gsent" data-skey="gs02">🔊 读原句 <span class="dur">10″</span></button></div><p class="gsentence">The eggs used should be only five days old, as <b class="gans">their</b> whites become less viscous (粘性的) over time, <b class="gans gans-ex">which</b> <sup class="gblank">(62空)</sup> makes it harder for the mixture to coat the rice grains evenly.</p><p class="gexplain">第2题考代词，同时把同句第62空一并讲清。第61空后面是名词 <span class="gen">whites</span>（蛋清），需要形容词性物主代词修饰名词，所以 <span class="gen">they</span> 变为 <span class="gen">their</span>（它们的，指鸡蛋的），不能用主格 <span class="gen">they</span> 或宾格 <span class="gen">them</span>，所以第61空填 <span class="gen">their</span>。第62空在逗号后引导非限制性定语从句 <span class="gen">____ makes it harder for the mixture to coat the rice grains evenly</span>，先行词不是单个名词，而是前面「蛋清随时间变稀」这整件事；从句缺主语，只能用 <span class="gen">which</span> 指代整个主句，<span class="gen">that</span> 不能引导非限制性定语从句，也不能指代整句话，所以第62空填 <span class="gen">which</span>（定语从句）。答案：61 <span class="gen">their</span>，62 <span class="gen">which</span>。</p></div></div></section><section class="gslide" data-gi="1"><div class="gshead"><span class="qtag" style="background:#0d9488">二、非谓语动词</span><span class="gcount">第 3—11 题 · 共 9 题</span><button type="button" class="gplaygroup" data-gi="1">▶ 连续讲本组</button></div><div class="gbody"><div class="gcard" data-gq="3"><div class="gchead"><span class="gno">3</span><span class="gsrc">卷27·第62空</span><span class="gans-tag">答案：62 to cheer</span><button type="button" class="gplay" data-key="g03">🔊 讲解 <span class="dur">31″</span></button><button type="button" class="gsent" data-skey="gs03">🔊 读原句 <span class="dur">10″</span></button></div><p class="gsentence">Fast-paced plays, quick passes and accurate shots kept the game lively, with the two teams trading baskets and giving the crowd plenty <b class="gans">to cheer</b> about.</p><p class="gexplain">第3题考非谓语动词。结构是 <span class="gen">give sb. plenty to do</span>，不定式作后置定语修饰 <span class="gen">plenty</span>，表示「有很多可……的东西」；<span class="gen">cheer about</span> 的 about 指为场上精彩表现欢呼。所以填 <span class="gen">to cheer</span>，<span class="gen">plenty to cheer about</span> 即「 plenty of things to cheer about」。答案 <span class="gen">to cheer</span>。</p></div><div class="gcard" data-gq="4"><div class="gchead"><span class="gno">4</span><span class="gsrc">卷28·第56空</span><span class="gans-tag">答案：56 extending；57 an</span><button type="button" class="gplay" data-key="g04">🔊 讲解 <span class="dur">1分09秒</span></button><button type="button" class="gsent" data-skey="gs04">🔊 读原句 <span class="dur">9″</span></button></div><p class="gsentence">With a history <b class="gans">extending</b> back over seven thousand years, this ancient method is widely regarded as <b class="gans gans-ex">an</b> <sup class="gblank">(57空)</sup> extraordinary achievement of human wisdom.</p><p class="gexplain">第4题考 with 复合结构中的非谓语，同时把同句第57空一并讲清。第56空是 <span class="gen">with + 宾语 + 分词</span>，宾语 <span class="gen">a history</span> 与 <span class="gen">extend back</span>（追溯）是主动关系：历史主动延伸七千年，没有被动含义，故用现在分词 <span class="gen">extending</span>，相当于 <span class="gen">a history which extends back over...</span>。第57空后面 <span class="gen">extraordinary achievement</span> 中 <span class="gen">achievement</span> 是可数名词单数，这里泛指「一项非凡的成就」，需要不定冠词；<span class="gen">extraordinary</span> 以元音音素开头，所以用 <span class="gen">an</span> 而不用 <span class="gen">a</span>，也不是特指的 <span class="gen">the</span>。答案：56 <span class="gen">extending</span>，57 <span class="gen">an</span>。</p></div><div class="gcard" data-gq="5"><div class="gchead"><span class="gno">5</span><span class="gsrc">卷28·第59空</span><span class="gans-tag">答案：59 carved</span><button type="button" class="gplay" data-key="g05">🔊 讲解 <span class="dur">32″</span></button><button type="button" class="gsent" data-skey="gs05">🔊 读原句 <span class="dur">8″</span></button></div><p class="gsentence">The mortise is a hole <b class="gans">carved</b> into one piece of wood, while the tenon is a projection that fits precisely into the mortise.</p><p class="gexplain">第5题考过去分词作后置定语。被修饰的名词 <span class="gen">hole</span> 与 <span class="gen">carve</span>（雕刻）是被动关系：榫眼是「被刻」在木头上的，所以用过去分词 <span class="gen">carved</span>，相当于 <span class="gen">a hole which is carved into...</span>。判断关键看逻辑主语是动作的发出者还是承受者。答案 <span class="gen">carved</span>。</p></div><div class="gcard" data-gq="6"><div class="gchead"><span class="gno">6</span><span class="gsrc">卷29·第56空</span><span class="gans-tag">答案：56 driven</span><button type="button" class="gplay" data-key="g06">🔊 讲解 <span class="dur">32″</span></button><button type="button" class="gsent" data-skey="gs06">🔊 读原句 <span class="dur">7″</span></button></div><p class="gsentence">Cultural heritage is undergoing a renaissance (复兴), <b class="gans">driven</b> by the creativity and passion of younger generations.</p><p class="gexplain">第6题考过去分词作状语。主语 <span class="gen">Cultural heritage</span> 与 <span class="gen">drive</span>（推动）是被动关系，后面还有明确的被动标志 <span class="gen">by the creativity and passion</span>，故用过去分词 <span class="gen">driven</span>，相当于 <span class="gen">(which is) driven by...</span>，说明非遗复兴的动因。答案 <span class="gen">driven</span>。</p></div><div class="gcard" data-gq="7"><div class="gchead"><span class="gno">7</span><span class="gsrc">卷29·第65空</span><span class="gans-tag">答案：65 reaching</span><button type="button" class="gplay" data-key="g07">🔊 讲解 <span class="dur">29″</span></button><button type="button" class="gsent" data-skey="gs07">🔊 读原句 <span class="dur">6″</span></button></div><p class="gsentence">These stories carry the value of old crafts while <b class="gans">reaching</b> audiences through modern online media.</p><p class="gexplain">第7题考 while 引导的省略结构。完整形式是 <span class="gen">while these stories are reaching audiences</span>，从句主语与主句主语 <span class="gen">These stories</span> 一致且含 be 动词，省略主语和 be 后保留现在分词 <span class="gen">reaching</span>；故事是主动「触达」观众，故不用过去分词。答案 <span class="gen">reaching</span>。</p></div><div class="gcard" data-gq="8"><div class="gchead"><span class="gno">8</span><span class="gsrc">卷30·第59空</span><span class="gans-tag">答案：59 to document</span><button type="button" class="gplay" data-key="g08">🔊 讲解 <span class="dur">30″</span></button><button type="button" class="gsent" data-skey="gs08">🔊 读原句 <span class="dur">5″</span></button></div><p class="gsentence">His aim is <b class="gans">to document</b> the ancient ginkgoes and to help people appreciate them.</p><p class="gexplain">第8题考不定式作表语并与后文平行。主语是 <span class="gen">His aim</span>（目标），表语用不定式说明具体目标；更关键的是后面并列的 <span class="gen">and to help</span> 已给出 <span class="gen">to do</span> 形式，为保持平行结构，前面也必须用 <span class="gen">to document</span>。答案 <span class="gen">to document</span>。</p></div><div class="gcard" data-gq="9"><div class="gchead"><span class="gno">9</span><span class="gsrc">卷30·第64空</span><span class="gans-tag">答案：64 being damaged</span><button type="button" class="gplay" data-key="g09">🔊 讲解 <span class="dur">39″</span></button><button type="button" class="gsent" data-skey="gs09">🔊 读原句 <span class="dur">8″</span></button></div><p class="gsentence">He also wrote about the “Most Miserable Ginkgo,” which keeps putting out new growth even after <b class="gans">being damaged</b> time and again.</p><p class="gexplain">第9题考介词后动名词的被动式。<span class="gen">after</span> 在这里是介词，后接动名词；银杏是「被反复损伤」，逻辑主语与 <span class="gen">damage</span> 是被动关系，所以用 <span class="gen">being + 过去分词</span>，即 <span class="gen">being damaged</span>。注意不能填 <span class="gen">damaging</span>（变成银杏去损伤别人），也不能直接填 <span class="gen">damaged</span>（介词后不接过去分词）。答案 <span class="gen">being damaged</span>。</p></div><div class="gcard" data-gq="10"><div class="gchead"><span class="gno">10</span><span class="gsrc">12.27周日限时·第60空</span><span class="gans-tag">答案：59 simply；60 known</span><button type="button" class="gplay" data-key="g10">🔊 讲解 <span class="dur">1分08秒</span></button><button type="button" class="gsent" data-skey="gs10">🔊 读原句 <span class="dur">14″</span></button></div><p class="gsentence">“It is not <b class="gans gans-ex">simply</b> <sup class="gblank">(59空)</sup> a way to use up leftover rice, and it is one defining technique, <b class="gans">known</b> as ‘silver wrapped in gold’, that refers to egg coating the rice,” said Xia Chaobing, an inheritor of the dish’s traditional techniques.</p><p class="gexplain">第10题考过去分词作插入定语，同时把同句第59空一并讲清。第59空修饰的是整个表语 <span class="gen">is not ... a way</span>，意思是「不仅仅是」，需要副词，所以 <span class="gen">simple</span> 变为 <span class="gen">simply</span>；形容词 <span class="gen">simple</span> 只能修饰名词，不能修饰动词短语，<span class="gen">not simply a way</span> 即「不单纯是一种做法」。第60空 <span class="gen">____ as ...</span> 修饰前面的 <span class="gen">one defining technique</span>，固定搭配 <span class="gen">be known as</span>（被称为……）；technique 是「被称为」的承受者，省略 <span class="gen">which is</span> 后保留过去分词 <span class="gen">known</span>。答案：59 <span class="gen">simply</span>，60 <span class="gen">known</span>。</p></div><div class="gcard" data-gq="11"><div class="gchead"><span class="gno">11</span><span class="gsrc">12.27周日限时·第64空</span><span class="gans-tag">答案：64 finding</span><button type="button" class="gplay" data-key="g11">🔊 讲解 <span class="dur">31″</span></button><button type="button" class="gsent" data-skey="gs11">🔊 读原句 <span class="dur">11″</span></button></div><p class="gsentence">Xu Yinghong recalled <b class="gans">finding</b> it on the menus of Chinese restaurants in Brazil in 2019, and credits its popularity partly to Chinese communities abroad.</p><p class="gexplain">第11题考固定搭配 + 动名词。<span class="gen">recall doing sth.</span> 表示「回忆起做过某事」，动作发生在回忆之前；本句是回忆 2019 年在巴西中餐馆菜单上「看到」扬州炒饭，故用动名词 <span class="gen">finding</span>。英语中没有 <span class="gen">recall to do</span> 这种表「记起已做过」的用法。答案 <span class="gen">finding</span>。</p></div></div></section><section class="gslide" data-gi="2"><div class="gshead"><span class="qtag" style="background:#0d9488">三、从句引导词（定语从句 / 名词性从句）</span><span class="gcount">第 12—17 题 · 共 6 题</span><button type="button" class="gplaygroup" data-gi="2">▶ 连续讲本组</button></div><div class="gbody"><div class="gcard" data-gq="12"><div class="gchead"><span class="gno">12</span><span class="gsrc">卷27·第56空</span><span class="gans-tag">答案：56 which/that</span><button type="button" class="gplay" data-key="g12">🔊 讲解 <span class="dur">29″</span></button><button type="button" class="gsent" data-skey="gs12">🔊 读原句 <span class="dur">17″</span></button></div><p class="gsentence">Cheers, applause and laughter filled the gym at Crimson Cliffs High School in Washington, as a women’s basketball team from Guizhou Province took on the school’s team in a highly unusual game <b class="gans">which/that</b> brought together two groups of young people — and two cultures — on the same court.</p><p class="gexplain">第12题考限制性定语从句。先行词 <span class="gen">game</span> 指物，从句 <span class="gen">____ brought together two groups of young people</span> 缺少主语，故用关系代词 <span class="gen">which</span> 或 <span class="gen">that</span> 作主语，不能省略。答案 <span class="gen">which/that</span>。</p></div><div class="gcard" data-gq="13"><div class="gchead"><span class="gno">13</span><span class="gsrc">卷28·第60空</span><span class="gans-tag">答案：60 What</span><button type="button" class="gplay" data-key="g13">🔊 讲解 <span class="dur">34″</span></button><button type="button" class="gsent" data-skey="gs13">🔊 读原句 <span class="dur">8″</span></button></div><p class="gsentence"><b class="gans">What</b> makes this design special is that it requires neither metal nails nor chemical glue, yet achieves superior strength.</p><p class="gexplain">第13题考主语从句。<span class="gen">____ makes this design special</span> 是整个句子的主语，从句缺主语且指「……的地方 / 事物」，要用 <span class="gen">what</span>（= the thing that），位于句首须大写为 <span class="gen">What</span>。<span class="gen">that</span> 引导主语从句时不充当成分，<span class="gen">which</span> 需有明确选择范围，都不合适。答案 <span class="gen">What</span>。</p></div><div class="gcard" data-gq="14"><div class="gchead"><span class="gno">14</span><span class="gsrc">卷29·第60空</span><span class="gans-tag">答案：60 what</span><button type="button" class="gplay" data-key="g14">🔊 讲解 <span class="dur">39″</span></button><button type="button" class="gsent" data-skey="gs14">🔊 读原句 <span class="dur">5″</span></button></div><p class="gsentence">The audience showed great interest in <b class="gans">what</b> she was dedicated to behind the video.</p><p class="gexplain">第14题考介词后的宾语从句。<span class="gen">in</span> 后接宾语从句，从句里 <span class="gen">be dedicated to</span> 的介词 <span class="gen">to</span> 后面缺宾语，指「她所投入的事情」，用 <span class="gen">what</span>（= the things that）。注意 <span class="gen">that</span> 引导名词性从句不作成分，不能补上 <span class="gen">to</span> 的宾语，因此不能填 <span class="gen">that</span>。答案 <span class="gen">what</span>。</p></div><div class="gcard" data-gq="15"><div class="gchead"><span class="gno">15</span><span class="gsrc">卷30·第57空</span><span class="gans-tag">答案：57 whose；58 appearance</span><button type="button" class="gplay" data-key="g15">🔊 讲解 <span class="dur">1分11秒</span></button><button type="button" class="gsent" data-skey="gs15">🔊 读原句 <span class="dur">12″</span></button></div><p class="gsentence">The ginkgo, <b class="gans">whose</b> unique fan-shaped leaves turn bright gold in fall, stands out for its striking <b class="gans gans-ex">appearance</b> <sup class="gblank">(58空)</sup> that has drawn the attention of many botanists and explorers, Jimmy Shen included.</p><p class="gexplain">第15题考非限制性定语从句中的所属关系，同时把同句第58空一并讲清。第57空：先行词 <span class="gen">The ginkgo</span> 与 <span class="gen">unique fan-shaped leaves</span> 是「银杏的叶子」这种所属关系，从句中缺定语修饰 <span class="gen">leaves</span>，故用 <span class="gen">whose</span>（= of which the）。第58空：前面是形容词 <span class="gen">striking</span>（引人注目的），后面要接名词作 <span class="gen">for</span> 的宾语，且后接 <span class="gen">that</span> 引导的定语从句修饰它，所以动词 <span class="gen">appear</span> 要变为名词 <span class="gen">appearance</span>（外观、外貌），不是 <span class="gen">appearing</span> 或 <span class="gen">appeared</span>。答案：57 <span class="gen">whose</span>，58 <span class="gen">appearance</span>。</p></div><div class="gcard" data-gq="16"><div class="gchead"><span class="gno">16</span><span class="gsrc">卷30·第60空</span><span class="gans-tag">答案：60 what</span><button type="button" class="gplay" data-key="g16">🔊 讲解 <span class="dur">36″</span></button><button type="button" class="gsent" data-skey="gs16">🔊 读原句 <span class="dur">3″</span></button></div><p class="gsentence">“I want them to see <b class="gans">what</b> I see.”</p><p class="gexplain">第16题考宾语从句。<span class="gen">see</span> 后接宾语从句，从句 <span class="gen">____ I see</span> 里的及物动词 <span class="gen">see</span> 缺宾语，意思是「我想让他们看到我所看到的（东西）」，用 <span class="gen">what</span>（= the things that）。这里不是表疑问「看到了什么」，所以不用 <span class="gen">how</span> / <span class="gen">when</span> 等疑问副词。答案 <span class="gen">what</span>。</p></div><div class="gcard" data-gq="17"><div class="gchead"><span class="gno">17</span><span class="gsrc">12.27周日限时·第62空</span><span class="gans-tag">答案：61 their；62 which</span><button type="button" class="gplay" data-key="g17">🔊 讲解 <span class="dur">1分04秒</span></button><button type="button" class="gsent" data-skey="gs17">🔊 读原句 <span class="dur">10″</span></button></div><p class="gsentence">The eggs used should be only five days old, as <b class="gans gans-ex">their</b> <sup class="gblank">(61空)</sup> whites become less viscous (粘性的) over time, <b class="gans">which</b> makes it harder for the mixture to coat the rice grains evenly.</p><p class="gexplain">第17题考非限制性定语从句，同时把同句第61空一并讲清。第62空：逗号后的 <span class="gen">____ makes it harder...</span> 补充说明前面整件事（蛋清放久了变稀），先行词是整个主句，从句缺主语，只能用 <span class="gen">which</span> 引导；<span class="gen">that</span> 不能引导非限制性定语从句，也不能指代整个句子。第61空：后面是名词 <span class="gen">whites</span>（蛋清），需要形容词性物主代词修饰名词，所以 <span class="gen">they</span> 变为 <span class="gen">their</span>（鸡蛋的），不能用主格 <span class="gen">they</span> 或宾格 <span class="gen">them</span>。答案：61 <span class="gen">their</span>，62 <span class="gen">which</span>。</p></div></div></section></div>
+<div class="gfooter">
+<button id="gPrev" class="vbtn">← 上一语法点</button>
+<div class="navmid"><div class="bar"><span id="barFill2" style="background:linear-gradient(90deg,#5eead4,#0d9488)"></span></div><span class="pageno" id="gPage">语法组 1 / 3</span></div>
+<button id="gNext" class="vbtn primary">下一语法点 →</button>
+</div>
+</div>
+<script>
+var TTS={"q01":1,"q02":1,"q03":1,"q04":1,"q05":1,"q06":1,"q07":1,"q08":1,"q09":1,"q10":1,"q11":1,"q12":1,"q13":1,"q14":1,"q15":1,"q16":1,"q17":1,"q18":1,"q19":1,"q20":1,"s_D01":1,"s_D02":1,"s_D03":1,"s_D04":1,"s_D05":1,"s_D06":1,"s_D07":1,"s_D08":1,"s_D09":1,"s_D10":1,"r_D01_0":1,"r_D01_1":1,"r_D01_2":1,"r_D02_0":1,"r_D02_1":1,"r_D03_0":1,"r_D03_1":1,"r_D04_0":1,"r_D04_1":1,"r_D05_0":1,"r_D05_1":1,"r_D06_0":1,"r_D06_1":1,"r_D06_2":1,"r_D06_3":1,"r_D06_4":1,"r_D06_5":1,"r_D06_6":1,"r_D07_0":1,"r_D07_1":1,"r_D07_2":1,"r_D07_3":1,"r_D07_4":1,"r_D08_0":1,"r_D08_1":1,"r_D08_2":1,"r_D08_3":1,"r_D08_4":1,"r_D08_5":1,"r_D08_6":1,"r_D08_7":1,"r_D09_0":1,"r_D09_1":1,"r_D09_2":1,"r_D09_3":1,"r_D09_4":1,"r_D09_5":1,"r_D09_6":1,"r_D09_7":1,"r_D09_8":1,"r_D09_9":1,"r_D09_10":1,"r_D10_0":1,"sumlead":1,"sum02":1,"sum03":1,"sum04":1,"sum09":1,"sum10":1,"sum12":1,"sum14":1,"sum15":1,"sum16":1,"sum17":1,"sum18":1,"sum19":1,"sum20":1,"glead":1,"g01":1,"gs01":1,"g02":1,"gs02":1,"g03":1,"gs03":1,"g04":1,"gs04":1,"g05":1,"gs05":1,"g06":1,"gs06":1,"g07":1,"gs07":1,"g08":1,"gs08":1,"g09":1,"gs09":1,"g10":1,"gs10":1,"g11":1,"gs11":1,"g12":1,"gs12":1,"g13":1,"gs13":1,"g14":1,"gs14":1,"g15":1,"gs15":1,"g16":1,"gs16":1,"g17":1,"gs17":1};var AUDIO=document.getElementById('ttsAudio');var G_GROUPS=[[1, 2], [3, 4, 5, 6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16, 17]];
+var SUMKEYS=["sumlead", "sum02", "sum03", "sum04", "sum09", "sum10", "sum12", "sum14", "sum15", "sum16", "sum17", "sum18", "sum19", "sum20"],summarizing=false,sumIdx=-1,sumOnEnd=null;
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var cur=0,chain=false,fullChain=false,replaying=false,curBtn=null,curLine=null;
+var rateEl=document.getElementById('rate'),rateLbl=document.getElementById('rateVal');
+var pageNo=document.getElementById('pageNo'),barFill=document.getElementById('barFill');
+var prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn');
+function qkey(q){return 'q'+(q<10?'0':'')+q;}
+function fmtDur(sec){sec=Math.round(sec);if(sec<60)return sec+'″';var m=Math.floor(sec/60),s=sec%60;return m+'分'+(s<10?'0':'')+s+'秒';}
+function curRate(){var el=gview.classList.contains('active')?gRateEl:rateEl;return parseFloat(el.value)||1;}
+function clearFocus(){document.querySelectorAll('.qhl,.eqmark').forEach(function(h){h.classList.remove('focus','dim');});document.querySelectorAll('.qsel-btn').forEach(function(b){b.classList.remove('cur');});}
+function clearReading(){document.querySelectorAll('.rline.reading').forEach(function(p){p.classList.remove('reading');});}
+function clearSumHL(){document.querySelectorAll('.syn-row.reading,.syn-row.done').forEach(function(r){r.classList.remove('reading','done');});}
+function show(i){clearFocus();clearReading();clearSumHL();i=Math.max(0,Math.min(slides.length-1,i));
+ slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+ pageNo.textContent=(cur===slides.length-1?'同义替换总结':'材料 '+(cur+1)+' / '+(slides.length-1));
+ barFill.style.width=((cur+1)/slides.length*100)+'%';
+ prevBtn.disabled=(cur===0);nextBtn.disabled=(cur===slides.length-1);
+ var b=slides[cur].querySelector('.sbody');if(b)b.scrollTop=0;}
+function pauseAudio(){audioPlayToken++;AUDIO.onended=null;AUDIO.onerror=null;try{AUDIO.pause();}catch(e){}if(curBtn){curBtn.classList.remove('speaking');curBtn=null;}
+ var gl=document.getElementById('gLeadBtn');if(gl)gl.classList.remove('speaking');}
+function stopReplay(){replaying=false;clearReading();document.querySelectorAll('.replay-btn.playing').forEach(function(b){b.classList.remove('playing');});}
+function stopAll(){chain=false;fullChain=false;gChain=false;summarizing=false;autoBlocked=false;showAutoTip(false);stopReplay();pauseAudio();clearSumHL();
+ var pb=document.getElementById('playAll');if(pb)pb.classList.remove('active');
+ var gp=document.getElementById('gPlayAll');if(gp)gp.classList.remove('speaking');
+ document.querySelectorAll('.gplaygroup,.gplay.speaking,.gsent.speaking').forEach(function(b){b.classList.remove('speaking');});
+ clearGRead();}
+/* 国内多节点 CDN 加速 + 自动故障切换 + iOS Safari 播放优化 */
+var CDN_BASES={
+  fastly:'https://fastly.jsdelivr.net/gh/superice1219/day1-listening-review@main/audio/',
+  gcore:'https://gcore.jsdelivr.net/gh/superice1219/day1-listening-review@main/audio/',
+  testingcf:'https://testingcf.jsdelivr.net/gh/superice1219/day1-listening-review@main/audio/',
+  jsdelivr:'https://cdn.jsdelivr.net/gh/superice1219/day1-listening-review@main/audio/',
+  origin:'./audio/'
+};
+var CDN_ORDER=['fastly','gcore','testingcf','jsdelivr','origin'];
+var activeCdnIdx=0;
+var cdnSelEl=document.getElementById('cdnSel');
+if(cdnSelEl){
+  try{var saved=localStorage.getItem('day1_cdn');if(saved&&cdnSelEl.querySelector('option[value="'+saved+'"]'))cdnSelEl.value=saved;}catch(e){}
+  cdnSelEl.addEventListener('change',function(){
+    try{localStorage.setItem('day1_cdn',cdnSelEl.value);}catch(e){}
+    if(cdnSelEl.value!=='auto'){var idx=CDN_ORDER.indexOf(cdnSelEl.value);if(idx>=0)activeCdnIdx=idx;}
+  });
+}
+function getAudioUrl(key,nodeName){
+  var base=CDN_BASES[nodeName]||CDN_BASES.origin;
+  return base+encodeURIComponent(key)+'.mp3';
+}
+var autoBlocked=false,audioPlayToken=0;
+function showAutoTip(on){var t=document.getElementById('autoTip');if(t)t.style.display=on?'flex':'none';}
+function startAudio(key,onDone){
+  var myToken=++audioPlayToken;
+  var fired=false;
+  var mode=(cdnSelEl&&cdnSelEl.value)||'auto';
+  var tryList=(mode==='auto')?CDN_ORDER.slice(activeCdnIdx).concat(CDN_ORDER.slice(0,activeCdnIdx)):[mode,'origin'];
+  var tryIdx=0,loadTimer=null;
+  function clearTimer(){if(loadTimer){clearTimeout(loadTimer);loadTimer=null;}}
+  function finish(){if(fired||myToken!==audioPlayToken)return;fired=true;clearTimer();AUDIO.onended=null;AUDIO.onerror=null;AUDIO.oncanplay=null;autoBlocked=false;showAutoTip(false);if(onDone)onDone();}
+  function tryNext(){
+    if(fired||myToken!==audioPlayToken)return;
+    clearTimer();
+    tryIdx++;
+    if(tryIdx<tryList.length){loadNode(tryList[tryIdx]);}
+    else{finish();}
+  }
+  function loadNode(nodeName){
+    if(fired||myToken!==audioPlayToken)return;
+    clearTimer();
+    var url=getAudioUrl(key,nodeName);
+    AUDIO.onended=finish;
+    AUDIO.onerror=function(){if(myToken===audioPlayToken)tryNext();};
+    AUDIO.oncanplay=function(){
+      clearTimer();
+      if(mode==='auto'){var idx=CDN_ORDER.indexOf(nodeName);if(idx>=0)activeCdnIdx=idx;}
+    };
+    try{AUDIO.pause();AUDIO.src=url;AUDIO.load();}catch(e){}
+    AUDIO.playbackRate=curRate();
+    loadTimer=setTimeout(function(){
+      if(!fired&&myToken===audioPlayToken&&AUDIO.readyState<2){tryNext();}
+    },4500);
+    var pr=AUDIO.play();
+    if(pr&&pr.catch)pr.catch(function(err){
+      if(myToken!==audioPlayToken)return;
+      if(err&&err.name==='NotAllowedError'){clearTimer();autoBlocked=true;showAutoTip(true);return;}
+      if(err&&err.name==='AbortError')return;
+      tryNext();
+    });
+  }
+  loadNode(tryList[0]);
+}
+function resumeAuto(){if(!autoBlocked)return;
+ var pr=AUDIO.play();
+ if(pr&&pr.then)pr.then(function(){autoBlocked=false;showAutoTip(false);}).catch(function(){showAutoTip(true);});
+ else {autoBlocked=false;showAutoTip(false);}}
+document.getElementById('autoTip').addEventListener('click',function(e){e.stopPropagation();resumeAuto();});
+document.addEventListener('click',function(){if(autoBlocked)resumeAuto();},true);
+document.addEventListener('keydown',function(){if(autoBlocked)resumeAuto();},true);
+function play(key,btn,onend){
+ stopReplay();summarizing=false;pauseAudio();clearSumHL();curBtn=btn||null;if(curBtn)curBtn.classList.add('speaking');
+ if(!TTS[key]){if(curBtn){curBtn.classList.remove('speaking');curBtn=null;}if(onend)onend();return;}
+ startAudio(key,function(){if(curBtn){curBtn.classList.remove('speaking');curBtn=null;}if(onend)onend();});}
+function markSumRow(n){var rows=document.querySelectorAll('.syn-row');if(!rows.length)return;
+ rows.forEach(function(r,idx){r.classList.toggle('reading',idx+1===n);r.classList.toggle('done',idx+1<n);});
+ if(n>0&&rows[n-1])rows[n-1].scrollIntoView({block:'nearest',behavior:'smooth'});}
+function playSumStep(){if(!summarizing)return;
+ if(sumIdx>=SUMKEYS.length){summarizing=false;if(curBtn){curBtn.classList.remove('speaking');curBtn=null;}
+  var cb=sumOnEnd;sumOnEnd=null;if(cb)cb();return;}
+ var key=SUMKEYS[sumIdx];
+ if(!TTS[key]){sumIdx++;playSumStep();return;}
+ markSumRow(sumIdx);
+ startAudio(key,function(){if(!summarizing)return;sumIdx++;playSumStep();});}
+function playSummary(btn,onend){stopReplay();pauseAudio();curBtn=btn||null;if(curBtn)curBtn.classList.add('speaking');
+ summarizing=true;sumIdx=0;sumOnEnd=onend||null;playSumStep();}
+/* 逐句复听原文：与文字稿逐句一致，高亮当前句 */
+function readLine(line,done){var key=line&&line.dataset.rkey;
+ if(!key||!TTS[key]){if(done)done();return;}
+ clearReading();line.classList.add('reading');line.scrollIntoView({block:'nearest',behavior:'smooth'});
+ startAudio(key,function(){line.classList.remove('reading');if(done)done();});}
+function replayMaterial(btn){chain=false;fullChain=false;gChain=false;summarizing=false;pauseAudio();clearSumHL();
+ if(replaying&&btn===curBtn){stopReplay();return;}
+ stopReplay();replaying=true;curBtn=btn;btn.classList.add('playing');
+ var lines=[].slice.call(slides[cur].querySelectorAll('.rline'));var i=0;
+ (function step(){if(!replaying||i>=lines.length){stopReplay();curBtn=null;return;}
+  readLine(lines[i],function(){i++;step();});})();}
+document.querySelectorAll('.replay-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();replayMaterial(b);});});
+document.querySelectorAll('.sp').forEach(function(s){s.addEventListener('click',function(e){e.stopPropagation();stopAll();
+ var line=s.closest('.rline');if(line)readLine(line,null);});});
+document.querySelectorAll('.speak-s').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();
+ if(b.dataset.key==='summary'){playSummary(b,null);}else{play(b.dataset.key,b,null);}});});
+var qPage={};slides.forEach(function(s,i){s.querySelectorAll('.qhl').forEach(function(h){qPage[h.dataset.q]=i;});});
+function selectQ(n){stopAll();var ns=String(n),key=qkey(n),pg=qPage[ns];
+ if(pg===undefined||!TTS[key])return;
+ show(pg);document.querySelectorAll('.qhl,.eqmark').forEach(function(h){h.classList.toggle('dim',h.dataset.q!==ns);});
+ var ts=slides[pg].querySelectorAll('.qhl[data-q="'+ns+'"]');ts.forEach(function(h){h.classList.add('focus');});
+ if(ts.length)ts[0].scrollIntoView({block:'center',behavior:'smooth'});
+ var btn=document.querySelector('.qsel-btn[data-q="'+ns+'"]');if(btn)btn.classList.add('cur');
+ play(key,btn);}
+document.querySelectorAll('.qsel-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();selectQ(b.dataset.q);});});
+function next(){stopAll();show(cur+1);}function prev(){stopAll();show(cur-1);}
+nextBtn.addEventListener('click',next);prevBtn.addEventListener('click',prev);
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;
+ if(gview.classList.contains('active'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();next();}else if(e.key==='ArrowLeft'){e.preventDefault();prev();}});
+document.getElementById('stopVoice').addEventListener('click',stopAll);
+document.getElementById('toSummary').addEventListener('click',function(){stopAll();show(slides.length-1);playSummary(this,null);});
+function startFullChain(){
+ if(chain||fullChain)return;
+ chain=true;fullChain=true;var pb=document.getElementById('playAll');if(pb)pb.classList.add('active');
+ var st=1;for(var i=1;i<=20;i++){if(qPage[String(i)]===cur){st=i;break;}}
+ function afterSummary(){if(!fullChain)return;
+  fullChain=false;chain=false;var pb=document.getElementById('playAll');if(pb)pb.classList.remove('active');
+  showGrammar(false);
+  var gp=document.getElementById('gPlayAll');if(gp)gp.classList.add('speaking');
+  gPlaySeq(1,17,function(){if(gp)gp.classList.remove('speaking');});}
+ function stepChain(n){if(!chain||!fullChain)return;
+  if(n>20){chain=false;show(slides.length-1);clearFocus();playSummary(null,afterSummary);return;}
+  var ns=String(n),key=qkey(n),pg=qPage[ns];
+  if(pg===undefined||!TTS[key]){stepChain(n+1);return;}
+  show(pg);document.querySelectorAll('.qhl,.eqmark').forEach(function(h){h.classList.toggle('dim',h.dataset.q!==ns);});
+  var ts=slides[pg].querySelectorAll('.qhl[data-q="'+ns+'"]');ts.forEach(function(h){h.classList.add('focus');});
+  if(ts.length)ts[0].scrollIntoView({block:'center',behavior:'smooth'});
+  document.querySelectorAll('.qsel-btn').forEach(function(b){b.classList.toggle('cur',b.dataset.q===ns);});
+  play(key,document.querySelector('.qsel-btn[data-q="'+ns+'"]'),function(){if(chain&&fullChain)stepChain(n+1);});}
+ stepChain(st);}
+document.getElementById('playAll').addEventListener('click',function(){
+ if(chain||fullChain){stopAll();return;}
+ startFullChain();});
+var ALLSEC=1726.856,QSEC=691.876,SSEC=98.304,SUMSEC=186.992;
+rateEl.addEventListener('input',function(){AUDIO.playbackRate=curRate();rateLbl.textContent=curRate().toFixed(1)+'x';
+ document.getElementById('durate').textContent=curRate().toFixed(1)+'x';document.getElementById('durall').textContent=fmtDur(ALLSEC/curRate());});
+var rsEl=document.getElementById('rs'),rsvEl=document.getElementById('rsv');
+function applySize(){document.documentElement.style.setProperty('--rsize',rsEl.value+'px');rsvEl.textContent=rsEl.value;}
+rsEl.addEventListener('input',applySize);if(window.innerWidth<=768){rsEl.value='20';}applySize();
+/* ---------- 语法填空视图 ---------- */
+var deckEl=document.getElementById('deck'),gview=document.getElementById('gview');
+var gslides=[].slice.call(document.querySelectorAll('.gslide'));
+var gCur=0,gChain=false,gRateEl=document.getElementById('gRate');
+function gShow(i){i=Math.max(0,Math.min(gslides.length-1,i));
+ gslides[gCur].classList.remove('active');gCur=i;gslides[gCur].classList.add('active');
+ document.querySelectorAll('.gtab').forEach(function(t,n){t.classList.toggle('active',n===gCur);});
+ document.getElementById('gPrev').disabled=(gCur===0);document.getElementById('gNext').disabled=(gCur===gslides.length-1);
+ document.getElementById('gPage').textContent='语法组 '+(gCur+1)+' / '+gslides.length;
+ document.querySelectorAll('.gqnav-btn').forEach(function(b){b.classList.toggle('cur',+b.dataset.gi===gCur);});
+ document.getElementById('gBody').scrollTop=0;}
+function gFocus(q){var c=document.querySelector('.gslide.active .gcard[data-gq="'+q+'"]');
+ if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});
+ document.querySelectorAll('.gqnav-btn').forEach(function(b){b.classList.toggle('cur',+b.dataset.gq===q);});}
+function clearGRead(){document.querySelectorAll('.gcard.reading').forEach(function(c){c.classList.remove('reading');});}
+function gStopAll(){stopAll();gChain=false;clearGRead();document.querySelectorAll('.gplay.speaking,.gsent.speaking,.gplaygroup.speaking,#gPlayAll.speaking').forEach(function(b){b.classList.remove('speaking');});}
+function showGrammar(autoLead){if(autoLead===false){stopReplay();pauseAudio();clearSumHL();clearGRead();}else gStopAll();
+ deckEl.style.display='none';gview.classList.add('active');gShow(0);
+ if(autoLead!==false)play('glead',document.getElementById('gLeadBtn'),null);}
+function showListening(){gStopAll();gview.classList.remove('active');deckEl.style.display='flex';}
+function gPlay(q,btn,onend){var key='g'+(q<10?'0':'')+q;play(key,btn,onend);}
+document.querySelectorAll('.gtab').forEach(function(b){b.addEventListener('click',function(){gStopAll();gShow(+b.dataset.gi);});});
+document.querySelectorAll('.gqnav-btn').forEach(function(b){b.addEventListener('click',function(){
+ gStopAll();var q=+b.dataset.gq,gi=+b.dataset.gi;if(gi!==gCur)gShow(gi);gFocus(q);
+ var btn=document.querySelector('.gslide.active .gcard[data-gq="'+q+'"] .gplay');gPlay(q,btn,null);});});
+document.querySelectorAll('.gplay').forEach(function(b){b.addEventListener('click',function(){
+ gStopAll();var card=b.closest('.gcard');if(card)card.classList.add('reading');play(b.dataset.key,b,function(){clearGRead();});});});
+document.querySelectorAll('.gsent').forEach(function(b){b.addEventListener('click',function(){
+ gStopAll();var card=b.closest('.gcard');if(card)card.classList.add('reading');play(b.dataset.skey,b,function(){clearGRead();});});});
+document.getElementById('gPrev').addEventListener('click',function(){gStopAll();gShow(gCur-1);});
+document.getElementById('gNext').addEventListener('click',function(){gStopAll();gShow(gCur+1);});
+document.getElementById('gRate').addEventListener('input',function(){AUDIO.playbackRate=curRate();document.getElementById('gRateVal').textContent=curRate().toFixed(1)+'x';});
+document.getElementById('gSize').addEventListener('input',function(){rsEl.value=this.value;if(window.innerWidth<=768){rsEl.value='20';}applySize();document.getElementById('gSizeVal').textContent=this.value;});
+function gPlaySeq(startQ,endQ,onDone){var q=startQ;gChain=true;
+ function step(){if(!gChain||q>endQ){gChain=false;clearGRead();document.querySelectorAll('.gplaygroup,#gPlayAll').forEach(function(b){b.classList.remove('speaking');});if(onDone)onDone();return;}
+  var gi=-1;for(var i=0;i<G_GROUPS.length;i++)if(G_GROUPS[i].indexOf(q)>=0)gi=i;
+  if(gi<0||gi>=0&&gi!==gCur)gShow(gi);
+  gFocus(q);var card=document.querySelector('.gslide.active .gcard[data-gq="'+q+'"]');
+  if(card)card.classList.add('reading');
+  var btn=card?card.querySelector('.gplay'):null;
+  gPlay(q,btn,function(){q++;step();});}
+ step();}
+document.querySelectorAll('.gplaygroup').forEach(function(b){b.addEventListener('click',function(){
+ gStopAll();var qs=G_GROUPS[+b.dataset.gi];b.classList.add('speaking');gPlaySeq(qs[0],qs[qs.length-1]);});});
+document.getElementById('gPlayAll').addEventListener('click',function(){
+ gStopAll();this.classList.add('speaking');gPlaySeq(1,17);});
+document.getElementById('gStop').addEventListener('click',gStopAll);
+document.getElementById('toGrammar').addEventListener('click',showGrammar);
+document.getElementById('toListening').addEventListener('click',showListening);
+show(0);
+/* 打开页面自动连播：听力20题 → 同义替换总结 → 语法填空17题，无需点任何按钮 */
+/* iPhone Safari requires user gesture to play audio */
+</script></body></html>
